@@ -1,19 +1,33 @@
 from tkinter import *
+import random
 
-RADIUS = 20
+RADIUS = 0 #randomized inside of each ball creation
 DELAY_MS = 16
 TIME_STEP = DELAY_MS / 1000
 GRAVITY = 2000
-BOUNCE = 0.9
+BOUNCE = 0.8  #randomized inside of each ball creation
 MIN_BOUNCE_SPEED = 10
+MASS = 0 #set depending on the size of the ball
+potential_energy = 0
+
 
 def onObjectClick(event):
-    print("Single click, Button-1")
-    ball = canvas.create_oval(event.x - RADIUS, event.y - RADIUS, event.x + RADIUS, event.y + RADIUS, fill="red")
+    
+    global RADIUS
+    global MASS
+    global potential_energy
+    RADIUS = 20 * random.uniform(0.1, 2.0)
+    MASS = RADIUS * 2
+    potential_energy = MASS * GRAVITY * event.y
+    
+    print(MASS)
+    print(RADIUS)
+    ball = canvas.create_oval(event.x - RADIUS, event.y - 5, event.x + RADIUS, event.y + 5, fill="red")
     animate(ball, 0, 0)
 
 def animate(ball, vx, vy):
     #Update the position based on the gravity * velocity
+    print(RADIUS)
     vy += GRAVITY * TIME_STEP
     canvas.move(ball, vx * TIME_STEP, vy * TIME_STEP)
     left, top, right, bottom = canvas.coords(ball)
