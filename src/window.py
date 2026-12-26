@@ -32,10 +32,10 @@ class Ball:
         elif self.radius >= 30:
             self.bounce = random.uniform(0.5, 0.7)
 
-    def move(self):
-        self.x += self.vx * TIME_STEP
-        self.y += self.vy * TIME_STEP
-        pass
+    def move(self, dx, dy ):
+        self.x += dx
+        self.y += dy
+        canvas.move(self.shape, dx, dy)
 
 balls = []
 
@@ -47,8 +47,12 @@ def checkCollision(ball1, ball2):
     if distance <= ball1.radius + ball2.radius:
         # Collision detected
         #distance between the two centers
-        nx = dx / distance
-        ny = dy / distance
+        if distance == 0:
+            nx = 0
+            ny = 1
+        else:
+            nx = dx / distance
+            ny = dy / distance
 
         # Relative velocity
         dvx = ball1.vx - ball2.vx
@@ -75,34 +79,27 @@ def checkForWall():
 
     for ball in balls:
 
-        ball.move()
-        
         if ball.resting:
             continue
     
         ball.vy += GRAVITY * TIME_STEP
-        ball.move()
-        canvas.move(ball.shape, ball.vx * TIME_STEP, ball.vy * TIME_STEP)
+        ball.move(ball.vx * TIME_STEP, ball.vy * TIME_STEP)
         left, top, right, bottom = canvas.coords(ball.shape)
                         
         #left and right walls
         if left < 0:
-            ball.move()
-            canvas.move(ball.shape, -left, 0) 
+            ball.move(-left, 0) 
             ball.vx = -ball.vx * ball.bounce
         elif right > width:
-            ball.move()
-            canvas.move(ball.shape, width - right, 0)
+            ball.move(width - right, 0)
             ball.vx = -ball.vx * ball.bounce
             
         #top and bottom walls
         if top < 0:
-            ball.move()
-            canvas.move(ball.shape, 0, -top)
+            ball.move(0, -top)
             ball.vy = abs(ball.vy) * ball.bounce
         elif bottom > height:
-            ball.move()
-            canvas.move(ball.shape, 0, height - bottom)
+            ball.move(0, height - bottom)
             ball.vy = -abs(ball.vy) * ball.bounce
             if abs(ball.vy) < MIN_BOUNCE_SPEED:
                 ball.vy = 0
@@ -126,12 +123,17 @@ def animate():
     
     canvas.after(DELAY_MS, animate)
 
+def resetScreen(event=None):
+    canvas.delete("all")
+    balls.clear()
+
 root = Tk() #instantiate the main window
 root.geometry("1024x768") #set the size of the main window
 root.title("Physics Engine") #set the title of the main window
 root.config(background="black")
 canvas = Canvas(root, width=1024, height=768, background="white", highlightthickness=0)
 canvas.bind("<Button-1>", onObjectClick)
+root.bind("<Return>", resetScreen)
 root.bind("<Escape>", lambda event: root.destroy())
 canvas.pack()
 animate()
