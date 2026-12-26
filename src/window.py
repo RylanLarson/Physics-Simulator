@@ -32,6 +32,11 @@ class Ball:
         elif self.radius >= 30:
             self.bounce = random.uniform(0.5, 0.7)
 
+    def move(self):
+        self.x += self.vx * TIME_STEP
+        self.y += self.vy * TIME_STEP
+        pass
+
 balls = []
 
 def checkCollision(ball1, ball2):
@@ -46,8 +51,8 @@ def checkCollision(ball1, ball2):
         ny = dy / distance
 
         # Relative velocity
-        dvx = ball2.vx - ball1.vx
-        dvy = ball2.vy - ball1.vy
+        dvx = ball1.vx - ball2.vx
+        dvy = ball1.vy - ball2.vy
         dvn = dvx * nx + dvy * ny
 
         if dvn <= 0:
@@ -69,32 +74,39 @@ def checkForWall():
     height = canvas.winfo_height()
 
     for ball in balls:
+
+        ball.move()
+        
+        if ball.resting:
+            continue
     
-            if ball.resting:
-                continue
-    
-            ball.vy += GRAVITY * TIME_STEP
-            canvas.move(ball.shape, ball.vx * TIME_STEP, ball.vy * TIME_STEP)
-            left, top, right, bottom = canvas.coords(ball.shape)
+        ball.vy += GRAVITY * TIME_STEP
+        ball.move()
+        canvas.move(ball.shape, ball.vx * TIME_STEP, ball.vy * TIME_STEP)
+        left, top, right, bottom = canvas.coords(ball.shape)
                         
-            #left and right walls
-            if left < 0:
-                canvas.move(ball.shape, -left, 0)                
-                ball.vx = -ball.vx * ball.bounce
-            elif right > width:
-                canvas.move(ball.shape, width - right, 0)
-                ball.vx = -ball.vx * ball.bounce
+        #left and right walls
+        if left < 0:
+            ball.move()
+            canvas.move(ball.shape, -left, 0) 
+            ball.vx = -ball.vx * ball.bounce
+        elif right > width:
+            ball.move()
+            canvas.move(ball.shape, width - right, 0)
+            ball.vx = -ball.vx * ball.bounce
             
-                #top and bottom walls
-            if top < 0:
-                canvas.move(ball.shape, 0, -top)
-                ball.vy = abs(ball.vy) * ball.bounce
-            elif bottom > height:
-                canvas.move(ball.shape, 0, height - bottom)
-                ball.vy = -abs(ball.vy) * ball.bounce
-                if abs(ball.vy) < MIN_BOUNCE_SPEED:
-                    ball.vy = 0
-                    ball.resting = True
+        #top and bottom walls
+        if top < 0:
+            ball.move()
+            canvas.move(ball.shape, 0, -top)
+            ball.vy = abs(ball.vy) * ball.bounce
+        elif bottom > height:
+            ball.move()
+            canvas.move(ball.shape, 0, height - bottom)
+            ball.vy = -abs(ball.vy) * ball.bounce
+            if abs(ball.vy) < MIN_BOUNCE_SPEED:
+                ball.vy = 0
+                ball.resting = True
 
 def onObjectClick(event):
 
