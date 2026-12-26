@@ -6,7 +6,6 @@ TIME_STEP = DELAY_MS / 1000
 GRAVITY = 2000
 BOUNCE = 0.8  #randomized inside of each ball creation
 MIN_BOUNCE_SPEED = 10
-MASS = 0 #set depending on the size of the ball
 POTENTIAL_ENERGY = 0
 VELOCITY = 0
 
@@ -17,8 +16,46 @@ class Ball:
         self.vx = 0
         self.vy = 0
         self.resting = False
+        self.mass = radius * 3  # mass proportional to volume
 
 balls = []
+
+def checkCollision(ball1, ball2):
+    pass
+
+def checkForWall():
+
+    width = canvas.winfo_width()
+    height = canvas.winfo_height()
+
+    for ball in balls:
+    
+            if ball.resting:
+                continue
+    
+            ball.vy += GRAVITY * TIME_STEP
+            canvas.move(ball.shape, ball.vx * TIME_STEP, ball.vy * TIME_STEP)
+            left, top, right, bottom = canvas.coords(ball.shape)
+                        
+            #left and right walls
+            if left < 0:
+                canvas.move(ball.shape, -left, 0)                
+                ball.vx = -ball.vx * BOUNCE
+            elif right > width:
+                canvas.move(ball.shape, width - right, 0)
+                ball.vx = -ball.vx * BOUNCE
+            
+                #top and bottom walls
+            if top < 0:
+                canvas.move(ball.shape, 0, -top)
+                ball.vy = abs(ball.vy) * BOUNCE
+            elif bottom > height:
+                canvas.move(ball.shape, 0, height - bottom)
+                ball.vy = -abs(ball.vy) * BOUNCE
+                if abs(ball.vy) < MIN_BOUNCE_SPEED:
+                    ball.vy = 0
+                    ball.resting = True
+    pass
 
 def onObjectClick(event):
     
@@ -27,36 +64,35 @@ def onObjectClick(event):
     balls.append(Ball(shape, radius))
 
 def animate():
-    width = canvas.winfo_width()
-    height = canvas.winfo_height()    
+    checkForWall()
 
-    for ball in balls:
+    # for ball in balls:
 
-        if ball.resting:
-            continue
+    #     if ball.resting:
+    #         continue
 
-        ball.vy += GRAVITY * TIME_STEP
-        canvas.move(ball.shape, ball.vx * TIME_STEP, ball.vy * TIME_STEP)
-        left, top, right, bottom = canvas.coords(ball.shape)
+    #     ball.vy += GRAVITY * TIME_STEP
+    #     canvas.move(ball.shape, ball.vx * TIME_STEP, ball.vy * TIME_STEP)
+    #     left, top, right, bottom = canvas.coords(ball.shape)
                     
-        #left and right walls
-        if left < 0:
-            canvas.move(ball.shape, -left, 0)                
-            ball.vx = -ball.vx * BOUNCE
-        elif right > width:
-            canvas.move(ball.shape, width - right, 0)
-            ball.vx = -ball.vx * BOUNCE
+    #     #left and right walls
+    #     if left < 0:
+    #         canvas.move(ball.shape, -left, 0)                
+    #         ball.vx = -ball.vx * BOUNCE
+    #     elif right > width:
+    #         canvas.move(ball.shape, width - right, 0)
+    #         ball.vx = -ball.vx * BOUNCE
         
-            #top and bottom walls
-        if top < 0:
-            canvas.move(ball.shape, 0, -top)
-            ball.vy = abs(ball.vy) * BOUNCE
-        elif bottom > height:
-            canvas.move(ball.shape, 0, height - bottom)
-            ball.vy = -abs(ball.vy) * BOUNCE
-            if abs(ball.vy) < MIN_BOUNCE_SPEED:
-                ball.vy = 0
-                ball.resting = True
+    #         #top and bottom walls
+    #     if top < 0:
+    #         canvas.move(ball.shape, 0, -top)
+    #         ball.vy = abs(ball.vy) * BOUNCE
+    #     elif bottom > height:
+    #         canvas.move(ball.shape, 0, height - bottom)
+    #         ball.vy = -abs(ball.vy) * BOUNCE
+    #         if abs(ball.vy) < MIN_BOUNCE_SPEED:
+    #             ball.vy = 0
+    #             ball.resting = True
 
     canvas.after(DELAY_MS, animate)
 
